@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ro'yxatdan o'tish - O'quv Xonalari Bandligi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2980b9;
+            --success-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        
+        .register-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            overflow: hidden;
+            margin: 20px;
+        }
+        
+        .register-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .register-header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+        
+        .register-header p {
+            margin: 5px 0 0;
+            opacity: 0.9;
+        }
+        
+        .register-form {
+            padding: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .name-fields {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .name-fields .form-group {
+            flex: 1;
+        }
+        
+        .password-input {
+            position: relative;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #777;
+            cursor: pointer;
+        }
+        
+        .password-strength {
+            margin-top: 8px;
+            height: 5px;
+            background-color: #eee;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s, background-color 0.3s;
+        }
+        
+        .terms-group {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+        }
+        
+        .terms-group input {
+            margin-right: 10px;
+        }
+        
+        .terms-group label {
+            margin: 0;
+            font-size: 0.9rem;
+        }
+        
+        .terms-group a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .terms-group a:hover {
+            text-decoration: underline;
+        }
+        
+        .register-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .register-btn:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .register-btn i {
+            margin-right: 8px;
+        }
+        
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+        
+        .login-link a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 576px) {
+            .register-container {
+                margin: 10px;
+            }
+            
+            .register-header {
+                padding: 20px;
+            }
+            
+            .register-form {
+                padding: 20px;
+            }
+            
+            .name-fields {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="register-header">
+            <h1><i class="fas fa-door-open"></i> O'quv Xonalari</h1>
+            <p>Yangi hisob yaratish</p>
+        </div>
+        
+        <form class="register-form" id="registerForm">
+            <div class="name-fields">
+                <div class="form-group">
+                    <label for="firstName"><i class="fas fa-user"></i> Ism</label>
+                    <input type="text" id="firstName" class="form-control" placeholder="Ismingiz" required>
+                </div>
+                <div class="form-group">
+                    <label for="lastName"><i class="fas fa-user"></i> Familiya</label>
+                    <input type="text" id="lastName" class="form-control" placeholder="Familiyangiz" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="email"><i class="fas fa-envelope"></i> Elektron pochta</label>
+                <input type="email" id="email" class="form-control" placeholder="email@example.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="phone"><i class="fas fa-phone"></i> Telefon raqam</label>
+                <input type="tel" id="phone" class="form-control" placeholder="+998901234567" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password"><i class="fas fa-lock"></i> Parol</label>
+                <div class="password-input">
+                    <input type="password" id="password" class="form-control" placeholder="Kamida 8 ta belgi" required minlength="8">
+                    <button type="button" class="toggle-password" id="togglePassword">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <div class="password-strength">
+                    <div class="strength-bar" id="strengthBar"></div>
+                </div>
+                <small class="text-muted">Parol kamida 8 ta belgidan iborat bo'lishi, katta harf, raqam va belgi qatnashishi kerak</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="confirmPassword"><i class="fas fa-lock"></i> Parolni tasdiqlash</label>
+                <div class="password-input">
+                    <input type="password" id="confirmPassword" class="form-control" placeholder="Parolingizni qayta kiriting" required>
+                    <button type="button" class="toggle-password" id="toggleConfirmPassword">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="userType"><i class="fas fa-user-tag"></i> Foydalanuvchi turi</label>
+                <select id="userType" class="form-control" required>
+                    <option value="" disabled selected>Tanlang</option>
+                    <option value="student">Talaba</option>
+                    <option value="teacher">O'qituvchi</option>
+                    <option value="staff">Xodim</option>
+                </select>
+            </div>
+            
+            <div class="terms-group">
+                <input type="checkbox" id="agreeTerms" required>
+                <label for="agreeTerms">
+                    <a href="terms.html">Foydalanish shartlari</a> bilan tanishdim va roziman
+                </label>
+            </div>
+            
+            <button type="submit" class="register-btn">
+                <i class="fas fa-user-plus"></i> Ro'yxatdan o'tish
+            </button>
+            
+            <div class="login-link">
+                Akkauntingiz bormi? <a href="login.html">Tizimga kirish</a>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // DOM elementlari
+        const registerForm = document.getElementById('registerForm');
+        const togglePassword = document.getElementById('togglePassword');
+        const toggleConfirmPassword = document.getElementById('toggleConfirmPassword');
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+        const strengthBar = document.getElementById('strengthBar');
+        
+        // Parolni ko'rsatish/yashirish
+        togglePassword.addEventListener('click', function() {
+            const icon = this.querySelector('i');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+        
+        // Tasdiqlash parolini ko'rsatish/yashirish
+        toggleConfirmPassword.addEventListener('click', function() {
+            const icon = this.querySelector('i');
+            if (confirmPasswordInput.type === 'password') {
+                confirmPasswordInput.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                confirmPasswordInput.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+        
+        // Parol kuchini hisoblash
+        passwordInput.addEventListener('input', function() {
+            const strength = calculatePasswordStrength(this.value);
+            strengthBar.style.width = strength + '%';
+            
+            if (strength < 30) {
+                strengthBar.style.backgroundColor = 'var(--danger-color)';
+            } else if (strength < 70) {
+                strengthBar.style.backgroundColor = 'var(--warning-color)';
+            } else {
+                strengthBar.style.backgroundColor = 'var(--success-color)';
+            }
+        });
+        
+        function calculatePasswordStrength(password) {
+            let strength = 0;
+            
+            // Uzunlik
+            if (password.length >= 8) strength += 20;
+            if (password.length >= 12) strength += 10;
+            
+            // Katta harf
+            if (/[A-Z]/.test(password)) strength += 15;
+            
+            // Kichik harf
+            if (/[a-z]/.test(password)) strength += 15;
+            
+            // Raqam
+            if (/[0-9]/.test(password)) strength += 15;
+            
+            // Maxsus belgilar
+            if (/[^A-Za-z0-9]/.test(password)) strength += 25;
+            
+            return Math.min(strength, 100);
+        }
+        
+        // Ro'yxatdan o'tish formasi
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Forma ma'lumotlari
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const userType = document.getElementById('userType').value;
+            const agreeTerms = document.getElementById('agreeTerms').checked;
+            
+            // Validatsiya
+            if (!agreeTerms) {
+                showError('Iltimos, foydalanish shartlariga roziligingizni bildiring');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showError('Parollar mos kelmadi!');
+                return;
+            }
+            
+            if (calculatePasswordStrength(password) < 50) {
+                showError('Parol juda zaif. Iltimos, kuchliroq parol tanlang');
+                return;
+            }
+            
+            // Telefon raqam validatsiyasi
+            if (!/^\+998\d{9}$/.test(phone)) {
+                showError('Iltimos, to‘g‘ri telefon raqam kiriting (masalan: +998901234567)');
+                return;
+            }
+            
+            // Email validatsiyasi
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showError('Iltimos, to‘g‘ri elektron pochta manzilini kiriting');
+                return;
+            }
+            
+            // Foydalanuvchilarni localStoragedan olish
+            let users = JSON.parse(localStorage.getItem('roomBookingUsers')) || [];
+            
+            // Email bandligini tekshirish
+            if (users.some(u => u.email === email)) {
+                showError('Bu elektron pochta allaqachon ro‘yxatdan o‘tgan');
+                return;
+            }
+            
+            // Yangi foydalanuvchi yaratish
+            const newUser = {
+                id: Date.now(),
+                firstName,
+                lastName,
+                email,
+                phone,
+                password,
+                role: userType,
+                createdAt: new Date().toISOString()
+            };
+            
+            // Foydalanuvchini ro'yxatga qo'shish
+            users.push(newUser);
+            localStorage.setItem('roomBookingUsers', JSON.stringify(users));
+            
+            // Muvaffaqiyatli ro'yxatdan o'tish xabari
+            showSuccess('Ro‘yxatdan muvaffaqiyatli o‘tdingiz!');
+            
+            // 3 soniyadan keyin login sahifasiga yo'naltirish
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 3000);
+        });
+        
+        // Xato xabarini ko'rsatish
+        function showError(message) {
+            // Agar oldingi xabarlar bo'lsa, olib tashlash
+            const oldAlert = document.querySelector('.alert');
+            if (oldAlert) oldAlert.remove();
+            
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-danger';
+            alertDiv.style.position = 'fixed';
+            alertDiv.style.top = '20px';
+            alertDiv.style.left = '50%';
+            alertDiv.style.transform = 'translateX(-50%)';
+            alertDiv.style.zIndex = '1000';
+            alertDiv.style.padding = '10px 20px';
+            alertDiv.style.borderRadius = '5px';
+            alertDiv.style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)';
+            alertDiv.textContent = message;
+            
+            document.body.appendChild(alertDiv);
+            
+            // 5 soniyadan keyin xabarni olib tashlash
+            setTimeout(() => {
+                alertDiv.style.opacity = '0';
+                setTimeout(() => alertDiv.remove(), 300);
+            }, 5000);
+        }
+        
+        // Muvaffaqiyat xabarini ko'rsatish
+        function showSuccess(message) {
+            // Agar oldingi xabarlar bo'lsa, olib tashlash
+            const oldAlert = document.querySelector('.alert');
+            if (oldAlert) oldAlert.remove();
+            
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-success';
+            alertDiv.style.position = 'fixed';
+            alertDiv.style.top = '20px';
+            alertDiv.style.left = '50%';
+            alertDiv.style.transform = 'translateX(-50%)';
+            alertDiv.style.zIndex = '1000';
+            alertDiv.style.padding = '10px 20px';
+            alertDiv.style.borderRadius = '5px';
+            alertDiv.style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)';
+            alertDiv.textContent = message;
+            
+            document.body.appendChild(alertDiv);
+            
+            // 5 soniyadan keyin xabarni olib tashlash
+            setTimeout(() => {
+                alertDiv.style.opacity = '0';
+                setTimeout(() => alertDiv.remove(), 300);
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

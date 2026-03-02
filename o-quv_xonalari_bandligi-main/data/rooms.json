@@ -1,0 +1,44 @@
+[
+    {
+        "id": 1,
+        "name": "101-xona",
+        "building": "1",
+        "capacity": 25,
+        "equipment": ["Proyektor", "Whiteboard", "Kompyuter"]
+    },
+    {
+        "id": 2,
+        "name": "205-xona",
+        "building": "2",
+        "capacity": 30,
+        "equipment": ["Whiteboard", "Kompyuter"]
+    },
+    {
+        "id": 3,
+        "name": "310-xona",
+        "building": "3",
+        "capacity": 50,
+        "equipment": ["Proyektor", "Kompyuter"]
+    },
+    {
+        "id": 4,
+        "name": "102-xona",
+        "building": "1",
+        "capacity": 20,
+        "equipment": ["Whiteboard"]
+    },
+    {
+        "id": 5,
+        "name": "Konferens-zal",
+        "building": "2",
+        "capacity": 100,
+        "equipment": ["Proyektor", "Kompyuter", "Mikrofon"]
+    },
+    {
+        "id": 6,
+        "name": "Laboratoriya",
+        "building": "3",
+        "capacity": 15,
+        "equipment": ["Kompyuter", "Mikroskop", "Whiteboard"]
+    }
+]

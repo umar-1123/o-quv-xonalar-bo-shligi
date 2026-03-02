@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O'quv Xonalari Bandligi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2980b9;
+            --success-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        
+        .room-card {
+            transition: transform 0.3s, box-shadow 0.3s;
+            height: 100%;
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .room-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .room-card.free {
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .room-card.occupied {
+            border-left: 4px solid var(--danger-color);
+        }
+        
+        .status-badge {
+            font-size: 0.8rem;
+            padding: 0.35em 0.65em;
+        }
+        
+        .quick-actions .btn {
+            margin-bottom: 10px;
+        }
+        
+        #authOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .loading-spinner {
+            width: 3rem;
+            height: 3rem;
+        }
+        
+        .booking-info {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            right: 10px;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 8px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+        }
+        
+        .booking-user {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        
+        .booking-user img {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .booking-time {
+            color: var(--dark-color);
+            font-weight: 500;
+        }
+        
+        .equipment-badge {
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        
+        .filter-section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .filter-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--dark-color);
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Kirish tekshiruvi overlay -->
+    <div id="authOverlay">
+        <div class="text-center p-4">
+            <h2 class="mb-4">Tizimga kirish talab etiladi</h2>
+            <div class="spinner-border loading-spinner text-primary" role="status">
+                <span class="visually-hidden">Yuklanmoqda...</span>
+            </div>
+            <div class="mt-4">
+                <p>Siz tizimga kirmagansiz, iltimos kuting...</p>
+                <a href="login.html" class="btn btn-primary btn-lg mt-3">
+                    <i class="fas fa-sign-in-alt me-2"></i>Kirish sahifasiga o'tish
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Asosiy sahifa tarkibi (dastlab yashirin) -->
+    <div id="mainContent" style="display: none;">
+        <header class="bg-primary text-white py-3 shadow">
+            <div class="container">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h1 class="m-0 fs-4">
+                        <i class="fas fa-door-open me-2"></i>O'quv Xonalari Bandligi
+                    </h1>
+                    <div id="userSection">
+                        <span id="userGreeting" class="me-2 d-none d-md-inline"></span>
+                        <div class="dropdown d-inline-block">
+                            <button class="btn btn-light btn-sm dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle me-1"></i>
+                                <span id="userNameShort"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="#" id="profileBtn"><i class="fas fa-user me-2"></i> Profil</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" id="logoutBtn"><i class="fas fa-sign-out-alt me-2"></i> Chiqish</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="container my-4">
+            <div class="row">
+                <div class="col-md-3 sidebar">
+                    <div class="card mb-4 shadow-sm">
+                        <div class="card-header bg-secondary text-white">
+                            <i class="fas fa-filter me-2"></i>Filtrlar
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="buildingFilter" class="form-label">Bino</label>
+                                <select id="buildingFilter" class="form-select">
+                                    <option value="all">Hammasi</option>
+                                    <option value="1">1-bino</option>
+                                    <option value="2">2-bino</option>
+                                    <option value="3">3-bino</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="statusFilter" class="form-label">Holat</label>
+                                <select id="statusFilter" class="form-select">
+                                    <option value="all">Hammasi</option>
+                                    <option value="free">Bo'sh</option>
+                                    <option value="occupied">Band</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="capacityFilter" class="form-label">Sig'im</label>
+                                <select id="capacityFilter" class="form-select">
+                                    <option value="0">Hammasi</option>
+                                    <option value="20">20+ kishi</option>
+                                    <option value="30">30+ kishi</option>
+                                    <option value="50">50+ kishi</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Uskunalar</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="filterProjector">
+                                    <label class="form-check-label" for="filterProjector">Proyektor</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="filterWhiteboard">
+                                    <label class="form-check-label" for="filterWhiteboard">Whiteboard</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="filterComputer">
+                                    <label class="form-check-label" for="filterComputer">Kompyuter</label>
+                                </div>
+                            </div>
+                            <button id="resetFilters" class="btn btn-outline-secondary w-100">
+                                <i class="fas fa-undo me-1"></i>Filtrlarni tozalash
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm quick-actions">
+                        <div class="card-header bg-success text-white">
+                            <i class="fas fa-bolt me-2"></i>Tezkor amallar
+                        </div>
+                        <div class="card-body">
+                            <button id="quickBookBtn" class="btn btn-success w-100 mb-2" disabled>
+                                <i class="fas fa-calendar-check me-2"></i>Band qilish
+                            </button>
+                            <button id="addRoomBtn" class="btn btn-primary w-100 mb-2" data-bs-toggle="modal" data-bs-target="#addRoomModal">
+                                <i class="fas fa-plus me-2"></i>Xona qo'shish
+                            </button>
+                            <button id="adminBtn" class="btn btn-warning w-100">
+                                <i class="fas fa-user-shield me-2"></i>Admin paneli
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-9">
+                    <div class="filter-section">
+                        <h5 class="filter-title"><i class="fas fa-search me-2"></i>Qidiruv</h5>
+                        <div class="row">
+                            <div class="col-md-8">
+                                <input type="text" class="form-control" id="searchInput" placeholder="Xona nomi yoki band qilgan shaxs bo'yicha qidiruv...">
+                            </div>
+                            <div class="col-md-4">
+                                <input type="date" class="form-control" id="dateFilter">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-list me-2"></i>Xonalar ro'yxati
+                            </div>
+                            <div>
+                                <span id="roomCountBadge" class="badge bg-light text-dark">0 ta xona</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="roomsContainer" class="row">
+                                <!-- Xonalar dinamik ravishda yuklanadi -->
+                                <div class="col-12 text-center py-5">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Yuklanmoqda...</span>
+                                    </div>
+                                    <p class="mt-3">Xonalar ro'yxati yuklanmoqda...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Band qilish modali -->
+        <div class="modal fade" id="bookingModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title">Xonani band qilish</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="bookingForm">
+                            <input type="hidden" id="bookingRoomId">
+                            <div class="mb-3">
+                                <label for="bookingPurpose" class="form-label">Bandlik maqsadi</label>
+                                <input type="text" class="form-control" id="bookingPurpose" placeholder="Dars, seminr, yig'ilish..." required>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="bookingDate" class="form-label">Sana</label>
+                                    <input type="date" class="form-control" id="bookingDate" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="bookingTime" class="form-label">Vaqt</label>
+                                    <input type="time" class="form-control" id="bookingTime" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="bookingDuration" class="form-label">Davomiylik (soat)</label>
+                                <select class="form-select" id="bookingDuration">
+                                    <option value="1">1 soat</option>
+                                    <option value="2">2 soat</option>
+                                    <option value="3">3 soat</option>
+                                    <option value="4">4 soat</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="bookingNotes" class="form-label">Qo'shimcha eslatmalar</label>
+                                <textarea class="form-control" id="bookingNotes" rows="2"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="bookingResponsible" class="form-label">Javobgar shaxs</label>
+                                <select class="form-select" id="bookingResponsible" required>
+                                    <option value="">Tanlang</option>
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+                        <button type="button" id="confirmBookingBtn" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>Band qilish
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Xona qo'shish modali -->
+        <div class="modal fade" id="addRoomModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title">Yangi xona qo'shish</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="addRoomForm">
+                            <div class="mb-3">
+                                <label for="roomName" class="form-label">Xona nomi</label>
+                                <input type="text" class="form-control" id="roomName" placeholder="Masalan: 101-xona, 2-bino" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="roomBuilding" class="form-label">Bino</label>
+                                <select class="form-select" id="roomBuilding" required>
+                                    <option value="1">1-bino</option>
+                                    <option value="2">2-bino</option>
+                                    <option value="3">3-bino</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="roomCapacity" class="form-label">Sig'im (kishi)</label>
+                                <input type="number" class="form-control" id="roomCapacity" min="1" value="20" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="roomEquipment" class="form-label">Uskunalar</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="equipProjector">
+                                    <label class="form-check-label" for="equipProjector">Proyektor</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="equipWhiteboard">
+                                    <label class="form-check-label" for="equipWhiteboard">Whiteboard</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="equipComputer">
+                                    <label class="form-check-label" for="equipComputer">Kompyuter</label>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+                        <button type="button" id="confirmAddRoomBtn" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>Qo'shish
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Profil modali -->
+        <div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title">Foydalanuvchi profili</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="text-center mb-4">
+                            <img src="https://ui-avatars.com/api/?name=Admin&background=3498db&color=fff" 
+                                 alt="Profil rasmi" class="rounded-circle" width="100" height="100">
+                            <h4 class="mt-3" id="profileName"></h4>
+                            <span class="badge bg-secondary" id="profileRole"></span>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong><i class="fas fa-envelope me-2"></i>Email:</strong> <span id="profileEmail"></span></p>
+                                <p><strong><i class="fas fa-phone me-2"></i>Telefon:</strong> <span id="profilePhone"></span></p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong><i class="fas fa-calendar-alt me-2"></i>Ro'yxatdan o'tgan:</strong> <span id="profileCreated"></span></p>
+                                <p><strong><i class="fas fa-key me-2"></i>Hisob turi:</strong> <span id="profileType"></span></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Yopish</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ==================== GLOBAL VARIABLES ====================
+        let rooms = [];
+        let bookings = [];
+        let users = JSON.parse(localStorage.getItem('roomBookingUsers')) || [];
+        let currentUser = null;
+        
+        // ==================== AUTHENTICATION FUNCTIONS ====================
+        function checkAuth() {
+            const userData = localStorage.getItem('currentUser');
+            
+            if (!userData) {
+                document.getElementById('authOverlay').style.display = 'flex';
+                document.getElementById('mainContent').style.display = 'none';
+                return;
+            }
+            
+            currentUser = JSON.parse(userData);
+            document.getElementById('authOverlay').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'block';
+            
+            // Foydalanuvchi ma'lumotlarini ko'rsatish
+            document.getElementById('userGreeting').textContent = `Xush kelibsiz, ${currentUser.firstName}!`;
+            document.getElementById('userNameShort').textContent = `${currentUser.firstName.charAt(0)}${currentUser.lastName.charAt(0)}`;
+            
+            // Admin panelini faqat admin uchun ko'rsatish
+            if (currentUser.role !== 'admin') {
+                document.getElementById('adminBtn').style.display = 'none';
+                document.getElementById('addRoomBtn').style.display = 'none';
+            }
+            
+            // Ma'lumotlarni yuklash
+            loadInitialData();
+        }
+        
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+        
+        function showProfile() {
+            if (!currentUser) return;
+            
+            document.getElementById('profileName').textContent = `${currentUser.firstName} ${currentUser.lastName}`;
+            document.getElementById('profileEmail').textContent = currentUser.email;
+            document.getElementById('profilePhone').textContent = currentUser.phone || 'Mavjud emas';
+            
+            const roleMap = {
+                'admin': 'Administrator',
+                'teacher': "O'qituvchi",
+                'student': 'Talaba',
+                'staff': 'Xodim'
+            };
+            
+            document.getElementById('profileRole').textContent = roleMap[currentUser.role] || 'Foydalanuvchi';
+            document.getElementById('profileType').textContent = roleMap[currentUser.role] || 'Foydalanuvchi';
+            
+            const createdDate = new Date(currentUser.createdAt);
+            document.getElementById('profileCreated').textContent = createdDate.toLocaleDateString('uz-UZ');
+            
+            // Profil rasmini o'rnatish
+            const profileImg = document.querySelector('#profileModal img');
+            profileImg.src = `https://ui-avatars.com/api/?name=${currentUser.firstName}+${currentUser.lastName}&background=3498db&color=fff`;
+            
+            const profileModal = new bootstrap.Modal(document.getElementById('profileModal'));
+            profileModal.show();
+        }
+        
+        // ==================== DATA LOADING FUNCTIONS ====================
+        function loadInitialData() {
+            // LocalStorage'dan bandliklarni yuklash
+            const savedBookings = localStorage.getItem('roomBookings');
+            if (savedBookings) {
+                bookings = JSON.parse(savedBookings);
+            }
+            
+            // Foydalanuvchilarni yuklash
+            users = JSON.parse(localStorage.getItem('roomBookingUsers')) || [];
+            
+            // Agar admin bo'lmasa, dastlabki adminni qo'shamiz
+            if (!users.some(u => u.role === 'admin')) {
+                const adminUser = {
+                    id: 1,
+                    email: "admin@edu.uz",
+                    password: "Admin123!",
+                    firstName: "Admin",
+                    lastName: "Adminov",
+                    role: "admin",
+                    phone: "+998901234567",
+                    createdAt: new Date().toISOString()
+                };
+                users.push(adminUser);
+                localStorage.setItem('roomBookingUsers', JSON.stringify(users));
+            }
+            
+            // Xonalarni yuklash
+            fetchRooms();
+        }
+        
+        async function fetchRooms() {
+            try {
+                // Agar localStorageda xonalar saqlangan bo'lsa, undan foydalanish
+                const savedRooms = localStorage.getItem('roomsData');
+                if (savedRooms) {
+                    rooms = JSON.parse(savedRooms);
+                    displayRooms(rooms);
+                    return;
+                }
+                
+                // Agar yo'q bo'lsa, JSON fayldan yuklash
+                const response = await fetch('./data/rooms.json');
+                if (!response.ok) throw new Error('Xonalar yuklanmadi');
+                
+                rooms = await response.json();
+                localStorage.setItem('roomsData', JSON.stringify(rooms));
+                displayRooms(rooms);
+            } catch (error) {
+                console.error('Xonalar yuklanayotganda xato:', error);
+                showError('Xonalar yuklanmadi. Iltimos, qayta urunib ko\'ring.');
+            }
+        }
+        
+        // ==================== ROOM DISPLAY FUNCTIONS ====================
+        function displayRooms(roomsToDisplay) {
+            const roomsContainer = document.getElementById('roomsContainer');
+            roomsContainer.innerHTML = '';
+            
+            if (roomsToDisplay.length === 0) {
+                roomsContainer.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <i class="fas fa-door-closed fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">Hech qanday xona topilmadi</h5>
+                        <p>Filtrlarni o'zgartirib ko'ring yoki yangi xona qo'shing</p>
+                    </div>
+                `;
+                document.getElementById('roomCountBadge').textContent = '0 ta xona';
+                return;
+            }
+            
+            // Xonalar sonini yangilash
+            document.getElementById('roomCountBadge').textContent = `${roomsToDisplay.length} ta xona`;
+            
+            roomsToDisplay.forEach(room => {
+                const roomBooking = getActiveBookingForRoom(room.id);
+                const isOccupied = !!roomBooking;
+                const roomCol = document.createElement('div');
+                roomCol.className = 'col-md-4 mb-3';
+                
+                let bookingInfo = '';
+                if (isOccupied && roomBooking) {
+                    const user = users.find(u => u.id === roomBooking.userId) || { firstName: 'Noma\'lum', lastName: '' };
+                    const responsibleUser = users.find(u => u.id === roomBooking.responsibleId) || { firstName: 'Noma\'lum', lastName: '' };
+                    const bookingDate = new Date(roomBooking.date);
+                    const endTime = new Date(bookingDate.getTime() + (roomBooking.duration || 1) * 60 * 60 * 1000);
+                    
+                    bookingInfo = `
+                        <div class="booking-info">
+                            <div class="booking-user">
+                                <img src="https://ui-avatars.com/api/?name=${user.firstName}+${user.lastName}&background=6c757d&color=fff" 
+                                     alt="${user.firstName}" class="user-avatar">
+                                <span>${user.firstName} ${user.lastName}</span>
+                            </div>
+                            <div class="booking-time">
+                                <i class="fas fa-clock me-1"></i>
+                                ${formatTime(bookingDate)} - ${formatTime(endTime)}
+                            </div>
+                            <div class="text-muted small">
+                                <i class="fas fa-info-circle me-1"></i>
+                                ${roomBooking.purpose || 'Maqsad ko\'rsatilmagan'}
+                            </div>
+                            ${responsibleUser ? `
+                            <div class="text-muted small">
+                                <i class="fas fa-user-tie me-1"></i>
+                                ${responsibleUser.firstName} ${responsibleUser.lastName}
+                            </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }
+                
+                roomCol.innerHTML = `
+                    <div class="card room-card ${isOccupied ? 'occupied' : 'free'} h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0">${room.name}</h5>
+                                <span class="badge ${isOccupied ? 'bg-danger' : 'bg-success'} status-badge">
+                                    ${isOccupied ? 'Band' : 'Bo\'sh'}
+                                </span>
+                            </div>
+                            <p class="card-text text-muted small mb-1">
+                                <i class="fas fa-building me-1"></i> ${room.building}-bino
+                            </p>
+                            <p class="card-text text-muted small mb-2">
+                                <i class="fas fa-users me-1"></i> ${room.capacity} kishi
+                            </p>
+                            ${room.equipment && room.equipment.length > 0 ? `
+                            <div class="mb-3">
+                                ${room.equipment.map(equip => `
+                                    <span class="badge bg-light text-dark equipment-badge">${equip}</span>
+                                `).join('')}
+                            </div>
+                            ` : ''}
+                            <button class="btn btn-primary btn-sm w-100 book-btn" data-room-id="${room.id}" ${isOccupied ? 'disabled' : ''}>
+                                <i class="fas fa-calendar-check me-1"></i>Band qilish
+                            </button>
+                            ${bookingInfo}
+                        </div>
+                    </div>
+                `;
+                
+                roomsContainer.appendChild(roomCol);
+            });
+            
+            // Band qilish tugmalariga event listener qo'shish
+            document.querySelectorAll('.book-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    const roomId = button.getAttribute('data-room-id');
+                    openBookingModal(roomId);
+                });
+            });
+        }
+        
+        function getActiveBookingForRoom(roomId) {
+            const now = new Date();
+            return bookings.find(booking => 
+                booking.roomId === roomId && 
+                new Date(booking.date) > now
+            );
+        }
+        
+        // ==================== FILTER FUNCTIONS ====================
+        function filterRooms() {
+            const buildingFilter = document.getElementById('buildingFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const capacityFilter = parseInt(document.getElementById('capacityFilter').value);
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+            const dateFilter = document.getElementById('dateFilter').value;
+            
+            const hasProjector = document.getElementById('filterProjector').checked;
+            const hasWhiteboard = document.getElementById('filterWhiteboard').checked;
+            const hasComputer = document.getElementById('filterComputer').checked;
+            
+            const filteredRooms = rooms.filter(room => {
+                // Bino bo'yicha filter
+                const matchesBuilding = buildingFilter === 'all' || room.building == buildingFilter;
+                
+                // Sig'im bo'yicha filter
+                const matchesCapacity = capacityFilter === 0 || room.capacity >= capacityFilter;
+                
+                // Holat bo'yicha filter
+                let matchesStatus = true;
+                if (statusFilter !== 'all') {
+                    const isOccupied = !!getActiveBookingForRoom(room.id);
+                    matchesStatus = (statusFilter === 'occupied' && isOccupied) || 
+                                  (statusFilter === 'free' && !isOccupied);
+                }
+                
+                // Uskunalar bo'yicha filter
+                let matchesEquipment = true;
+                if (hasProjector || hasWhiteboard || hasComputer) {
+                    matchesEquipment = false;
+                    const roomEquipment = room.equipment || [];
+                    
+                    if (hasProjector && roomEquipment.includes('Proyektor')) matchesEquipment = true;
+                    if (hasWhiteboard && roomEquipment.includes('Whiteboard')) matchesEquipment = true;
+                    if (hasComputer && roomEquipment.includes('Kompyuter')) matchesEquipment = true;
+                }
+                
+                // Qidiruv bo'yicha filter
+                let matchesSearch = true;
+                if (searchQuery) {
+                    matchesSearch = room.name.toLowerCase().includes(searchQuery);
+                    
+                    // Agar xona nomida topilmasa, band qilgan shaxsni tekshiramiz
+                    if (!matchesSearch) {
+                        const roomBooking = getActiveBookingForRoom(room.id);
+                        if (roomBooking) {
+                            const user = users.find(u => u.id === roomBooking.userId);
+                            if (user) {
+                                const userName = `${user.firstName} ${user.lastName}`.toLowerCase();
+                                matchesSearch = userName.includes(searchQuery);
+                            }
+                        }
+                    }
+                }
+                
+                // Sana bo'yicha filter
+                let matchesDate = true;
+                if (dateFilter) {
+                    const booking = getActiveBookingForRoom(room.id);
+                    if (booking) {
+                        const bookingDate = new Date(booking.date).toISOString().split('T')[0];
+                        matchesDate = bookingDate === dateFilter;
+                    } else {
+                        matchesDate = false;
+                    }
+                }
+                
+                return matchesBuilding && matchesStatus && matchesCapacity && 
+                       matchesEquipment && matchesSearch && matchesDate;
+            });
+            
+            displayRooms(filteredRooms);
+        }
+        
+        // ==================== MODAL FUNCTIONS ====================
+        function openBookingModal(roomId) {
+            const room = rooms.find(r => r.id == roomId);
+            if (!room) return;
+            
+            // Bugungi sanani o'rnatish
+            const today = new Date();
+            const formattedDate = today.toISOString().split('T')[0];
+            
+            document.getElementById('bookingRoomId').value = roomId;
+            document.getElementById('bookingPurpose').value = '';
+            document.getElementById('bookingDate').value = formattedDate;
+            document.getElementById('bookingDate').min = formattedDate;
+            document.getElementById('bookingTime').value = '09:00';
+            document.getElementById('bookingNotes').value = '';
+            
+            // Javobgar shaxslar dropdownini to'ldirish
+            const responsibleSelect = document.getElementById('bookingResponsible');
+            responsibleSelect.innerHTML = '<option value="">Tanlang</option>';
+            
+            users.forEach(user => {
+                if (user.role === 'admin' || user.role === 'teacher' || user.role === 'staff') {
+                    const option = document.createElement('option');
+                    option.value = user.id;
+                    option.textContent = `${user.firstName} ${user.lastName} (${user.role === 'admin' ? 'Admin' : user.role === 'teacher' ? "O'qituvchi" : 'Xodim'})`;
+                    responsibleSelect.appendChild(option);
+                }
+            });
+            
+            const bookingModal = new bootstrap.Modal(document.getElementById('bookingModal'));
+            bookingModal.show();
+        }
+        
+        function confirmBooking() {
+            const roomId = document.getElementById('bookingRoomId').value;
+            const purpose = document.getElementById('bookingPurpose').value;
+            const date = document.getElementById('bookingDate').value;
+            const time = document.getElementById('bookingTime').value;
+            const duration = document.getElementById('bookingDuration').value;
+            const notes = document.getElementById('bookingNotes').value;
+            const responsibleId = document.getElementById('bookingResponsible').value;
+            
+            if (!roomId || !purpose || !date || !time || !responsibleId) {
+                showError('Iltimos, barcha maydonlarni to\'ldiring');
+                return;
+            }
+            
+            const newBooking = {
+                id: Date.now(),
+                roomId: parseInt(roomId),
+                userId: currentUser.id,
+                responsibleId: parseInt(responsibleId),
+                purpose,
+                date: `${date}T${time}:00`,
+                duration: parseInt(duration),
+                notes,
+                createdAt: new Date().toISOString()
+            };
+            
+            bookings.push(newBooking);
+            localStorage.setItem('roomBookings', JSON.stringify(bookings));
+            
+            // Modalni yopish va xonalarni yangilash
+            bootstrap.Modal.getInstance(document.getElementById('bookingModal')).hide();
+            filterRooms();
+            
+            showSuccess('Xona muvaffaqiyatli band qilindi!');
+        }
+        
+        function confirmAddRoom() {
+            const name = document.getElementById('roomName').value;
+            const building = document.getElementById('roomBuilding').value;
+            const capacity = document.getElementById('roomCapacity').value;
+            
+            if (!name || !building || !capacity) {
+                showError('Iltimos, barcha maydonlarni to\'ldiring');
+                return;
+            }
+            
+            // Uskunalarni yig'ish
+            const equipment = [];
+            if (document.getElementById('equipProjector').checked) equipment.push('Proyektor');
+            if (document.getElementById('equipWhiteboard').checked) equipment.push('Whiteboard');
+            if (document.getElementById('equipComputer').checked) equipment.push('Kompyuter');
+            
+            const newRoom = {
+                id: Date.now(),
+                name,
+                building,
+                capacity: parseInt(capacity),
+                equipment
+            };
+            
+            rooms.push(newRoom);
+            localStorage.setItem('roomsData', JSON.stringify(rooms));
+            
+                   // Modalni yopish va xonalarni yangilash
+        bootstrap.Modal.getInstance(document.getElementById('addRoomModal')).hide();
+        filterRooms();
+        
+        showSuccess('Yangi xona muvaffaqiyatli qo\'shildi!');
+        
+        // Formani tozalash
+        document.getElementById('addRoomForm').reset();
+    }
+
+    // ==================== UTILITY FUNCTIONS ====================
+    function formatTime(date) {
+        const options = { 
+            hour: '2-digit',
+            minute: '2-digit'
+        };
+        return date.toLocaleTimeString('uz-UZ', options);
+    }
+    
+    function showError(message) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert alert-danger alert-dismissible fade show position-fixed top-0 end-0 m-3';
+        alertDiv.style.zIndex = '10000';
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        `;
+        document.body.appendChild(alertDiv);
+        
+        setTimeout(() => {
+            alertDiv.classList.remove('show');
+            setTimeout(() => alertDiv.remove(), 150);
+        }, 5000);
+    }
+    
+    function showSuccess(message) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert alert-success alert-dismissible fade show position-fixed top-0 end-0 m-3';
+        alertDiv.style.zIndex = '10000';
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        `;
+        document.body.appendChild(alertDiv);
+        
+        setTimeout(() => {
+            alertDiv.classList.remove('show');
+            setTimeout(() => alertDiv.remove(), 150);
+        }, 5000);
+    }
+    
+    // ==================== EVENT LISTENERS ====================
+    document.getElementById('logoutBtn').addEventListener('click', logout);
+    document.getElementById('profileBtn').addEventListener('click', showProfile);
+    document.getElementById('adminBtn').addEventListener('click', () => {
+        window.location.href = 'admin/dashboard.html';
+    });
+    
+    document.getElementById('confirmBookingBtn').addEventListener('click', confirmBooking);
+    document.getElementById('confirmAddRoomBtn').addEventListener('click', confirmAddRoom);
+    
+    // Filtrlash uchun event listenerlar
+    document.getElementById('buildingFilter').addEventListener('change', filterRooms);
+    document.getElementById('statusFilter').addEventListener('change', filterRooms);
+    document.getElementById('capacityFilter').addEventListener('change', filterRooms);
+    document.getElementById('searchInput').addEventListener('input', filterRooms);
+    document.getElementById('dateFilter').addEventListener('change', filterRooms);
+    document.getElementById('filterProjector').addEventListener('change', filterRooms);
+    document.getElementById('filterWhiteboard').addEventListener('change', filterRooms);
+    document.getElementById('filterComputer').addEventListener('change', filterRooms);
+    
+    document.getElementById('resetFilters').addEventListener('click', () => {
+        document.getElementById('buildingFilter').value = 'all';
+        document.getElementById('statusFilter').value = 'all';
+        document.getElementById('capacityFilter').value = '0';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('dateFilter').value = '';
+        document.getElementById('filterProjector').checked = false;
+        document.getElementById('filterWhiteboard').checked = false;
+        document.getElementById('filterComputer').checked = false;
+        filterRooms();
+    });
+    
+    // ==================== INITIALIZATION ====================
+    window.onload = checkAuth;
+</script>
